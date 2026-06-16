@@ -16,7 +16,29 @@ On the bundled real-world fixture (filesystem `edit_file` + fetch `fetch` tools)
 ## Install
 
 ```bash
-npm install @pvbang/mcp-prune
+# Global CLI (installs directly from GitHub — no registry needed)
+npm install -g github:pvbang/mcp-prune
+
+# One-shot, no install
+npx github:pvbang/mcp-prune tools.json --stats > tools.pruned.json
+
+# As a project dependency
+npm install github:pvbang/mcp-prune
+```
+
+Or download the release tarball from
+**[Releases → v0.1.0](https://github.com/pvbang/mcp-prune/releases/tag/v0.1.0)**
+and `npm install ./pvbang-mcp-prune-0.1.0.tgz`.
+
+## Demo
+
+```console
+$ cat tools.json | mcp-prune --stats > tools.pruned.json
+mcp-prune: 4102 -> 1076 bytes (-73.77%)  |  ~1026 -> ~269 tokens (-73.78%)
+mcp-prune: 2 tools, schemas still validate identically (ajv-verified)
+
+$ jq '.tools[0].inputSchema | keys' tools.pruned.json
+[ "properties", "required", "type" ]      # description/examples/title stripped
 ```
 
 ## Library usage
