@@ -1,0 +1,113 @@
+{
+  "tools": [
+    {
+      "name": "edit_file",
+      "description": "Make line-based edits to a text file. Each edit replaces an exact sequence of lines with new content. Returns a git-style diff showing the changes made. Only works within allowed directories.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "$id": "https://modelcontextprotocol.io/schemas/filesystem/edit_file.json",
+        "title": "EditFileArguments",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "The absolute or relative path to the file that should be edited. Must reside inside one of the directories that the server was configured to allow access to, otherwise the request is rejected for security reasons.",
+            "examples": ["/home/user/project/src/index.ts", "./README.md"]
+          },
+          "edits": {
+            "type": "array",
+            "title": "Edits",
+            "description": "An ordered list of edit operations. Each operation searches for an exact block of existing text (oldText) and replaces it with newText. Edits are applied sequentially from top to bottom of the file.",
+            "$comment": "oldText must match the file content EXACTLY including indentation and trailing whitespace.",
+            "items": {
+              "type": "object",
+              "title": "EditOperation",
+              "description": "A single search-and-replace edit operation against the target file.",
+              "properties": {
+                "oldText": {
+                  "type": "string",
+                  "title": "Old Text",
+                  "description": "The exact text to search for in the file. This must match the existing file content character-for-character, including all whitespace and newlines, or the edit will fail.",
+                  "examples": ["const x = 1;"]
+                },
+                "newText": {
+                  "type": "string",
+                  "title": "New Text",
+                  "description": "The replacement text that will be substituted in place of oldText. May be an empty string to delete the matched block entirely.",
+                  "examples": ["const x = 2;"]
+                }
+              },
+              "required": ["oldText", "newText"],
+              "additionalProperties": false
+            }
+          },
+          "dryRun": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "description": "When set to true the server computes and returns the diff that WOULD be applied but does not actually write any changes to disk. Useful for previewing edits before committing them.",
+            "default": false,
+            "examples": [false, true]
+          }
+        },
+        "required": ["path", "edits"],
+        "additionalProperties": false,
+        "$defs": {
+          "UnusedLegacyError": {
+            "type": "object",
+            "title": "Legacy Error Shape (UNUSED)",
+            "description": "This definition is left over from an older schema version and is no longer referenced anywhere. A good pruner should remove it entirely.",
+            "properties": {
+              "code": { "type": "integer", "description": "Numeric error code." },
+              "message": { "type": "string", "description": "Human readable message." }
+            },
+            "required": ["code", "message"]
+          }
+        }
+      }
+    },
+    {
+      "name": "fetch",
+      "description": "Fetches a URL from the internet and optionally extracts its contents as markdown. This tool grants the model access to live web content.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "FetchArguments",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Url",
+            "description": "The fully-qualified URL of the resource to fetch. Must include the scheme (http or https). The server will follow redirects up to a sane limit and reject internal/private network addresses to prevent SSRF.",
+            "examples": ["https://example.com", "https://docs.python.org/3/"]
+          },
+          "max_length": {
+            "type": "integer",
+            "title": "Max Length",
+            "description": "Maximum number of characters of the fetched content to return to the caller. Content longer than this is truncated and a continuation marker is appended so the model can request the next chunk.",
+            "default": 5000,
+            "minimum": 0,
+            "maximum": 1000000,
+            "examples": [5000, 20000]
+          },
+          "start_index": {
+            "type": "integer",
+            "title": "Start Index",
+            "description": "Character offset into the fetched content at which to begin returning data. Used together with max_length to paginate through very large pages.",
+            "default": 0,
+            "minimum": 0,
+            "examples": [0, 5000]
+          },
+          "raw": {
+            "type": "boolean",
+            "title": "Raw",
+            "description": "If true, return the raw HTML/text of the page instead of converting it to simplified markdown. Defaults to false because markdown is far more token-efficient for the model to read.",
+            "default": false
+          }
+        },
+        "required": ["url"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

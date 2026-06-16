@@ -1,0 +1,48 @@
+{
+  "name": "@pvbang/mcp-prune",
+  "version": "0.1.0",
+  "description": "Prune unused/verbose fields from MCP tool JSON-Schemas to cut LLM token cost while keeping the schema structurally valid.",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "mcp-prune": "bin/cli.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "json-schema",
+    "tokens",
+    "llm",
+    "prune",
+    "optimize",
+    "cost"
+  ],
+  "author": "Phan Van Bang <phanvanbang.dev@gmail.com> (https://github.com/pvbang)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pvbang/mcp-prune.git"
+  },
+  "homepage": "https://github.com/pvbang/mcp-prune#readme",
+  "bugs": {
+    "url": "https://github.com/pvbang/mcp-prune/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1"
+  }
+}
